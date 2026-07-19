@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Poppins:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#04040c;
+    --accent-gold:#f2c14e;
+    --accent-pink:#ff6b81;
+    --text-light:#f4f0ff;
+    --text-muted:#b3aed6;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; font-family:'Poppins', sans-serif; }
+
+  html, body{ height:100%; }
+
+  body{
+    background:var(--bg-deep);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    position:relative;
+  }
+
+  canvas#stars{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+  }
+
+  .nebula-glow{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(58,19,97,0.55), transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 75%, rgba(26,11,61,0.6), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 60% 10%, rgba(255,143,199,0.08), transparent 70%);
+    pointer-events:none;
+  }
+
+  .card{
+    position:relative;
+    z-index:1;
+    background:rgba(20,12,42,0.55);
+    backdrop-filter:blur(14px);
+    border-radius:20px;
+    padding:30px;
+    width:90%;
+    max-width:400px;
+    text-align:center;
+    box-shadow:0 0 0 1px rgba(242,193,78,0.2), 0 20px 50px rgba(0,0,0,0.5);
+    border:1px solid rgba(242,193,78,0.15);
+    transition:transform 0.15s ease-out;
+    transform-style:preserve-3d;
+  }
+
+  .icon-img{
+    width:120px;
+    height:120px;
+    object-fit:contain;
+    margin-bottom:15px;
+    display:inline-block;
+    animation:bounce 2s infinite;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));
+    border-radius:12px;
+  }
+
+  @keyframes bounce{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-10px); }
+  }
+
+  h2{
+    color:var(--text-light);
+    margin-bottom:15px;
+    font-size:1.4rem;
+    line-height:1.4;
+    font-weight:500;
+  }
+
+  .btn-container{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+
+  button{
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform 0.2s, background 0.2s;
+    box-shadow:0 5px 15px rgba(0,0,0,0.25);
+  }
+
+  button:active{ transform:scale(0.95); }
+
+  .btn-next{ background:var(--accent-gold); color:#2a1a05; }
+  .btn-next:hover{ background:#ffd873; }
+
+  .btn-no{ background:rgba(255,255,255,0.08); color:var(--text-muted); }
+  .btn-no:hover{ background:rgba(255,255,255,0.14); }
+
+  .toast-progress{
+    width:100%;
+    height:4px;
+    background:rgba(255,255,255,0.15);
+    border-radius:4px;
+    overflow:hidden;
+    margin-top:16px;
+  }
+  .toast-progress-bar{
+    height:100%;
+    width:100%;
+    background:#3b9eff;
+    border-radius:4px;
+  }
+
+  .btn-scare{
+    background:linear-gradient(135deg,#6b1740,#2a0f4a);
+    color:var(--text-light);
+    border:1px solid rgba(255,111,174,0.5);
+    letter-spacing:0.08em;
+  }
+  .btn-scare:hover{ background:linear-gradient(135deg,#8a1f52,#3a1560); }
+
+  /* ---- halaman terakhir: foto + teks ketik ---- */
+  .final-wrap{ text-align:left; }
+
+  .photo-eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.62rem;
+    letter-spacing:0.3em;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    text-align:center;
+  }
+
+  .photo-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio:4/3;
+    border-radius:12px;
+    overflow:hidden;
+    background:#000;
+    box-shadow:0 0 0 1px rgba(242,193,78,0.3), 0 0 30px rgba(242,193,78,0.15);
+    margin-bottom:20px;
+  }
+
+  .photo-frame img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .photo-caption{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    padding:16px 14px 14px;
+    background:linear-gradient(to top, rgba(0,0,0,0.85) 20%, rgba(0,0,0,0.4) 60%, transparent 100%);
+  }
+
+  .photo-caption .final-text{
+    min-height:auto;
+    font-size:0.72rem;
+    line-height:1.6;
+    max-height:150px;
+    overflow-y:auto;
+  }
+
+  .final-text{
+    font-family:'Space Mono', monospace;
+    font-size:0.85rem;
+    line-height:1.8;
+    color:var(--text-light);
+    white-space:pre-wrap;
+    min-height:8rem;
+  }
+
+  .cursor{
+    display:inline-block;
+    width:2px;
+    height:1em;
+    background:var(--accent-gold);
+    vertical-align:text-bottom;
+    animation:blink 0.9s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .fade-in{ animation:fadeIn 0.5s ease-out; }
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(20px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ================= OVERLAY KEJUTAN ================= */
+  .void-overlay{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.6s ease;
+    overflow:hidden;
+  }
+  .void-overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  #flowerCanvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    z-index:0;
+    touch-action:none;
+  }
+
+  .void-close{
+    position:absolute;
+    top:20px;
+    right:20px;
+    z-index:3;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.3);
+    background:rgba(0,0,0,0.4);
+    color:var(--text-light);
+    font-size:1rem;
+    cursor:pointer;
+  }
+
+  .void-text{
+    position:relative;
+    z-index:2;
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.3em;
+    font-size:0.8rem;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    opacity:0.8;
+    transition:opacity 0.4s ease;
+  }
+
+  .void-hint{
+    position:absolute;
+    z-index:2;
+    bottom:8vh;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    color:var(--text-light);
+    text-align:center;
+    padding:0 8vw;
+    opacity:0;
+    transition:opacity 0.6s ease 1.4s;
+  }
+  .void-overlay.show .void-hint{ opacity:0.85; }
+
+  /* ================= TOMBOL MUSIK ================= */
+  .music-toggle{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:60;
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:1px solid rgba(242,193,78,0.4);
+    background:rgba(20,12,42,0.6);
+    backdrop-filter:blur(8px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.2rem;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  }
+  .music-toggle.playing{ animation:spin 3.5s linear infinite; }
+  @keyframes spin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="nebula-glow"></div>
+
+<!--
+  Lagu selamat ulang tahun lokal dari folder musik/.
+  File audio dipanggil langsung dari folder project agar bisa diputar saat halaman dibuka.
+-->
+<audio id="bgMusic" loop preload="auto" playsinline autoplay>
+    <source src="musik/lagu-ulang-tahun.mp3" type="audio/mpeg">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/09/audio_c8c8a73467.mp3" type="audio/mpeg">
+</audio>
+<button class="music-toggle" id="musicToggle" onclick="toggleMusic()" title="Putar/jeda musik">🎵</button>
+
+<div class="card" id="cardEl">
+    <div id="card-content">
+        <!-- Konten akan diisi otomatis oleh JavaScript -->
+    </div>
+</div>
+
+<!-- Overlay untuk efek KEJUTAN -->
+<div class="void-overlay" id="voidOverlay">
+    <canvas id="flowerCanvas"></canvas>
+    <button class="void-close" id="voidClose" onclick="tutupKejutan()">✕</button>
+    <div class="void-text" id="voidText"></div>
+    <div class="void-hint" id="voidHint">sentuh &amp; geser layar agar bunga edelweiss bermekaran ✦</div>
+</div>
+
+<script>
+/* ================= STARFIELD 3D WARP ================= */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let w, h, cx, cy;
+const STAR_COUNT = 380;
+let stars = [];
+let starSpeed = 0.6;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+  cx = w / 2; cy = h / 2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function makeStar(){
+  return {
+    x: (Math.random() - 0.5) * w,
+    y: (Math.random() - 0.5) * h,
+    z: Math.random() * w,
+    o: Math.random() * 0.5 + 0.5
+  };
+}
+for(let i=0;i<STAR_COUNT;i++) stars.push(makeStar());
+
+function drawStars(){
+  ctx.fillStyle = 'rgba(4,4,12,1)';
+  ctx.fillRect(0,0,w,h);
+  for(const s of stars){
+    s.z -= reduceMotion ? 0 : starSpeed;
+    if(s.z <= 0){ Object.assign(s, makeStar()); s.z = w; }
+    const k = 128 / s.z;
+    const sx = s.x * k + cx;
+    const sy = s.y * k + cy;
+    if(sx < 0 || sx >= w || sy < 0 || sy >= h) continue;
+    const size = (1 - s.z / w) * 2.2;
+    const alpha = (1 - s.z / w) * s.o;
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(244,240,255,${alpha})`;
+    ctx.arc(sx, sy, Math.max(size,0.3), 0, Math.PI*2);
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ================= TILT PADA KARTU ================= */
+const cardEl = document.getElementById('cardEl');
+cardEl.addEventListener('mousemove', (e) => {
+  if(reduceMotion) return;
+  const rect = cardEl.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width - 0.5;
+  const py = (e.clientY - rect.top) / rect.height - 0.5;
+  cardEl.style.transform = `perspective(900px) rotateY(${px*6}deg) rotateX(${-py*6}deg)`;
+});
+cardEl.addEventListener('mouseleave', () => {
+  cardEl.style.transform = 'perspective(900px) rotateY(0) rotateX(0)';
+});
+
+/* ================= DATA UCAPAN ================= */
+const wishFinalText =
+`Canda ya wkwk..
+
+Semoga dengan bertambahnya usiamu yang ke 21 tahun sekarang, semesta makin sayang sama kamu. Semua yang udah kamu perjuangin, semoga pelan-pelan bisa jadi nyata. Bahagia selalu, dan semoga kebahagiaan yang kamu rasakan hari ini terus berlanjut~ selamanya.
+
+Best wishes for special people
+
+Happy Level Up Day!
+
+MASS NATA SULISTIA WATI`;
+
+const finalPhotoURL = "images/foto-ulang-tahun.jpeg";
+
+/* ================= GIF NAILONG DARI INTERNET ================= */
+const nailongGIFs = {
+  // GIF Nailong joget gemes (halaman 1, 4, 6)
+  joget:    "https://kimi-web-img.moonshot.cn/img/media.tenor.com/1d4c08f8f53305e994ac778558755c83f11fc519.gif",
+  // GIF Nailong senyum/dancing lucu (halaman 2)
+  senyum:   "https://kimi-web-img.moonshot.cn/img/media.tenor.com/76b8542f2909e8afb12094ab449b3fdad60138a0.gif",
+  // GIF Nailong joget full body (halaman 3)
+  joget2:   "https://kimi-web-img.moonshot.cn/img/media.tenor.com/234be4b8cf6c60b574bfc5218f6c96ba2cf4af34.gif",
+  // GIF Nailong sedih mata besar (halaman 5 - "Mau Kado?")
+  sedih:    "https://kimi-web-img.moonshot.cn/img/media.tenor.com/4136309ecdf8a6ddb3ab2bad457cd9a6bc06b949.gif",
+  // GIF Nailong bawa love pink (halaman 7 final)
+  love:     "https://kimi-web-img.moonshot.cn/img/media.tenor.com/bb993f83ae631ec5de0438e21b45e05a8313fb3b.gif",
+  // GIF Nailong joget full body (foto frame halaman terakhir)
+  jogetFull:"https://kimi-web-img.moonshot.cn/img/media.tenor.com/0c9b978f7af04a876d5413142b24d442183788fb.gif"
+};
+
+const ucapan = [
+    { icon: nailongGIFs.joget,    teks: "Aku Cuma Mau Bilang...", tombol: [{ teks: "Geser 👉", aksi: "next" }] },
+    { icon: nailongGIFs.senyum,   teks: "Ciyee yang Hari Ini Ultah 😜", tombol: [{ teks: "Geser 👉", aksi: "next" }] },
+    { icon: nailongGIFs.joget2,   teks: "Happy Birthday yaaa! 🎉", tombol: [{ teks: "Geser 👉", aksi: "next" }] },
+    { icon: nailongGIFs.joget,    teks: "Moga Panjang Umur dan Sehat Selalu yaa ✨", tombol: [{ teks: "Geser 👉", aksi: "next" }] },
+    { icon: nailongGIFs.sedih,    teks: "Mau Kado Gak Nih? 🤭", tombol: [
+        { teks: "Mau", aksi: "next" },
+        { teks: "Ga Mau", aksi: "ganti" }
+    ]},
+    { icon: nailongGIFs.joget,    teks: "Tapi Boong! Gajadi ngasih kado ah 🤪", tombol: [{ teks: "Next", aksi: "next" }] },
+    { icon: nailongGIFs.love,     teks: "", tombol: [], final: true }
+];
+
+let halamanSekarang = 0;
+
+function tampilkanHalaman(index){
+    const container = document.getElementById('card-content');
+    const data = ucapan[index];
+
+    if(data.final){
+        container.innerHTML = `
+            <div class="final-wrap fade-in">
+                <img class="icon-img" src="${data.icon}" alt="Nailong"
+                     onerror="this.outerHTML='<div class=\'icon-img\' style=\'font-size:60px;\'>🦖</div>';"
+                     style="display:block;margin-left:auto;margin-right:auto;">
+                <div class="photo-eyebrow">IC 1805</div>
+                <div class="photo-frame" id="photoFrame">
+                    <img src="${finalPhotoURL}" alt="Foto kenangan"
+                         onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<span style=\'color:#b3aed6;font-family:Space Mono,monospace;font-size:0.7rem;\'>Foto sedang dimuat...</span>';">
+                    <div class="photo-caption">
+                        <p class="final-text" id="finalText"></p>
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-scare" onclick="mulaiKejutan()">KEJUTAN 🌌</button>
+                </div>
+            </div>
+        `;
+        typeWriter();
+        return;
+    }
+
+    let tombolHTML = '';
+    if (data.tombol.length > 0) {
+        tombolHTML = `<div class="btn-container">`;
+        data.tombol.forEach(btn => {
+            tombolHTML += `<button class="${btn.aksi === 'next' ? 'btn-next' : 'btn-no'}" onclick="handleAksi('${btn.aksi}')">${btn.teks}</button>`;
+        });
+        tombolHTML += `</div>`;
+    }
+
+    container.innerHTML = `
+        <div class="fade-in">
+            <img class="icon-img" src="${data.icon}" alt="Nailong"
+                 onerror="this.outerHTML='<div class=\'icon-img\' style=\'font-size:60px;\'>🦖</div>';">
+            <h2>${data.teks.replace(/\n/g, '<br>')}</h2>
+            ${tombolHTML}
+        </div>
+    `;
+}
+
+function handleAksi(aksi){
+    if (aksi === 'next') {
+        halamanSekarang++;
+        if (halamanSekarang < ucapan.length) tampilkanHalaman(halamanSekarang);
+    } else if (aksi === 'ganti') {
+        tampilkanToastGamau();
+    }
+}
+
+function tampilkanToastGamau(){
+    const container = document.getElementById('card-content');
+    container.innerHTML = `
+        <div class="fade-in">
+            <img class="icon-img" src="${nailongGIFs.joget}" alt="Nailong"
+                 onerror="this.outerHTML='<div class=\'icon-img\' style=\'font-size:60px;\'>🦖</div>';">
+            <h2>Yaudah kalo gamau mah 😜</h2>
+            <div class="toast-progress"><div class="toast-progress-bar" id="toastBar"></div></div>
+        </div>
+    `;
+    const bar = document.getElementById('toastBar');
+    requestAnimationFrame(() => {
+        bar.style.transition = reduceMotion ? 'none' : 'width 5s linear';
+        bar.style.width = '0%';
+    });
+    setTimeout(() => {
+        halamanSekarang = 4;
+        tampilkanHalaman(halamanSekarang);
+    }, 5000);
+}
+
+function typeWriter(){
+    const el = document.getElementById('finalText');
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    // KECEPATAN: time.sleep(0.15) = 150ms per karakter
+    function step(){
+        if(i <= wishFinalText.length){
+            el.textContent = wishFinalText.slice(0, i);
+            el.appendChild(cursor);
+            i++;
+            setTimeout(step, reduceMotion ? 0 : 150);
+        }
+    }
+    step();
+}
+
+/* ================= CANVAS BUNGA UNTUK OVERLAY KEJUTAN ================= */
+const flowerCanvas = document.getElementById('flowerCanvas');
+const fctx = flowerCanvas.getContext('2d');
+const bgLayer = document.createElement('canvas');
+const bgCtx = bgLayer.getContext('2d');
+let fw = 0, fh = 0, fDpr = 1;
+let voidStars = [];
+let voidFalling = [];
+let voidFlowers = [];
+let flowerRafId = null;
+let voidFallingInterval = null;
+let voidPointerDown = false;
+let voidLastFlowerTime = 0;
+const VOID_STAR_COUNT = 90;
+
+function resizeFlowerCanvas(){
+    fDpr = Math.min(window.devicePixelRatio || 1, 2);
+    fw = window.innerWidth;
+    fh = window.innerHeight;
+    flowerCanvas.width = Math.round(fw * fDpr);
+    flowerCanvas.height = Math.round(fh * fDpr);
+    flowerCanvas.style.width = fw + 'px';
+    flowerCanvas.style.height = fh + 'px';
+    fctx.setTransform(fDpr,0,0,fDpr,0,0);
+
+    bgLayer.width = flowerCanvas.width;
+    bgLayer.height = flowerCanvas.height;
+    bgCtx.setTransform(fDpr,0,0,fDpr,0,0);
+    drawVoidBackgroundLayer();
+    createVoidStars();
+}
+
+function createVoidStars(){
+    voidStars = [];
+    for(let i=0;i<VOID_STAR_COUNT;i++){
+        voidStars.push({
+            x: Math.random()*fw, y: Math.random()*fh,
+            size: Math.random()*1.6+0.4,
+            alpha: Math.random()*0.8+0.2,
+            twinkleSpeed:(Math.random()*0.01+0.005)*(Math.random()>0.5?1:-1)
+        });
+    }
+}
+
+function drawVoidBackgroundLayer(){
+    const g = bgCtx.createLinearGradient(0,0,0,fh);
+    g.addColorStop(0,'#03020a');
+    g.addColorStop(0.45,'#140826');
+    g.addColorStop(1,'#000000');
+    bgCtx.fillStyle = g;
+    bgCtx.fillRect(0,0,fw,fh);
+
+    const glow = bgCtx.createRadialGradient(fw*0.75, fh*0.2, 0, fw*0.75, fh*0.2, fw*0.45);
+    glow.addColorStop(0,'rgba(255,79,216,0.3)');
+    glow.addColorStop(0.35,'rgba(123,47,255,0.2)');
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    bgCtx.fillStyle = glow;
+    bgCtx.fillRect(0,0,fw,fh);
+
+    bgCtx.beginPath();
+    bgCtx.moveTo(0, fh*0.82);
+    bgCtx.quadraticCurveTo(fw*0.08, fh*0.74, fw*0.16, fh*0.8);
+    bgCtx.quadraticCurveTo(fw*0.24, fh*0.58, fw*0.34, fh*0.76);
+    bgCtx.quadraticCurveTo(fw*0.42, fh*0.86, fw*0.5, fh*0.72);
+    bgCtx.quadraticCurveTo(fw*0.6, fh*0.6, fw*0.7, fh*0.78);
+    bgCtx.quadraticCurveTo(fw*0.82, fh*0.56, fw*0.92, fh*0.8);
+    bgCtx.quadraticCurveTo(fw*0.96, fh*0.82, fw, fh*0.82);
+    bgCtx.closePath();
+    bgCtx.fillStyle = 'rgba(4,6,14,0.96)';
+    bgCtx.fill();
+}
+
+function createVoidFallingStar(){
+    voidFalling.push({
+        x: Math.random()*fw, y:-20,
+        length: 60+Math.random()*100,
+        speed: 2.2+Math.random()*1.6,
+        angle: Math.PI/10 + Math.random()*0.08,
+        alpha: 0.7+Math.random()*0.35,
+        size: 0.8+Math.random()*1.2,
+        drift:(Math.random()-0.5)*0.25,
+        life: 1.2+Math.random()*0.8
+    });
+}
+
+class VoidFlower{
+    constructor(startX, startY){
+        this.startX = startX; this.startY = startY;
+        this.targetHeight = startY - (100 + Math.random()*80);
+        this.currentY = startY;
+        this.speed = 0.8 + Math.random()*0.8;
+        this.flowerRadius = 8 + Math.random()*8;
+        this.petals = 6 + Math.floor(Math.random()*2);
+        this.waveFrequency = 0.03 + Math.random()*0.02;
+        this.maxAmplitude = 8 + Math.random()*8;
+        this.waveAmplitude = this.maxAmplitude;
+        this.wavePhase = Math.random()*Math.PI*2;
+    }
+    update(){
+        if(this.currentY > this.targetHeight){
+            this.currentY -= this.speed;
+            const total = this.startY - this.targetHeight;
+            const cur = this.currentY - this.targetHeight;
+            this.waveAmplitude = this.maxAmplitude * (cur/total);
+        } else {
+            this.currentY = this.targetHeight;
+            this.waveAmplitude = 0;
+        }
+    }
+    draw(ctx){
+        ctx.beginPath();
+        ctx.strokeStyle = '#69ff9d';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.moveTo(this.startX, this.startY);
+        let lastX = this.startX;
+        for(let y=this.startY; y>=this.currentY; y-=3){
+            const angle = (this.startY - y) * this.waveFrequency + this.wavePhase;
+            lastX = this.startX + Math.sin(angle) * this.waveAmplitude;
+            ctx.lineTo(lastX, y);
+        }
+        ctx.stroke();
+
+        if(this.startY - this.currentY > 15){
+            ctx.save();
+            ctx.translate(lastX, this.currentY);
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = 'rgba(255,255,255,0.7)';
+            for(let i=0;i<this.petals;i++){
+                ctx.rotate((Math.PI*2)/this.petals);
+                ctx.beginPath();
+                ctx.fillStyle = '#fdfdfd';
+                ctx.moveTo(0,0);
+                ctx.quadraticCurveTo(this.flowerRadius*1.15, -this.flowerRadius*0.35, 0, -this.flowerRadius*1.45);
+                ctx.quadraticCurveTo(-this.flowerRadius*0.7, -this.flowerRadius*0.55, 0, 0);
+                ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.fillStyle = '#ffffff';
+            ctx.arc(0, -this.flowerRadius*0.1, this.flowerRadius*0.6, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.shadowColor = '#ffd166';
+            ctx.fillStyle = '#ffb703';
+            ctx.arc(0, 0, this.flowerRadius*0.3, 0, Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+}
+
+function voidCreateFlower(x, y){
+    const now = Date.now();
+    if(now - voidLastFlowerTime > 150){
+        voidFlowers.push(new VoidFlower(x, y));
+        voidLastFlowerTime = now;
+        if(voidFlowers.length > 40) voidFlowers.shift();
+    }
+}
+
+function animateVoidScene(){
+    fctx.drawImage(bgLayer, 0, 0, fw, fh);
+
+    voidStars.forEach(star => {
+        star.alpha += star.twinkleSpeed;
+        if(star.alpha <= 0.15 || star.alpha >= 0.95) star.twinkleSpeed *= -1;
+        fctx.beginPath();
+        fctx.fillStyle = `rgba(255,255,255,${star.alpha})`;
+        fctx.arc(star.x, star.y, star.size, 0, Math.PI*2);
+        fctx.fill();
+    });
+
+    for(let i=voidFalling.length-1; i>=0; i--){
+        const s = voidFalling[i];
+        const endX = s.x + Math.cos(s.angle)*s.length;
+        const endY = s.y + Math.sin(s.angle)*s.length;
+        fctx.beginPath();
+        fctx.moveTo(s.x, s.y);
+        fctx.lineTo(endX, endY);
+        fctx.strokeStyle = `rgba(255,255,255,${s.alpha})`;
+        fctx.lineWidth = s.size;
+        fctx.lineCap = 'round';
+        fctx.stroke();
+
+        s.x += Math.cos(s.angle + s.drift) * s.speed;
+        s.y += Math.sin(s.angle) * s.speed * 0.8;
+        s.alpha *= 0.995;
+        s.life -= 0.01;
+        if(s.y > fh+80 || s.x > fw+80 || s.x < -80 || s.life <= 0) voidFalling.splice(i,1);
+    }
+
+    voidFlowers.forEach(f => { f.update(); f.draw(fctx); });
+
+    flowerRafId = requestAnimationFrame(animateVoidScene);
+}
+
+function startVoidScene(){
+    resizeFlowerCanvas();
+    voidFlowers = [];
+    voidFalling = [];
+    if(!voidFallingInterval){
+        voidFallingInterval = setInterval(() => {
+            if(Math.random() < 0.5) createVoidFallingStar();
+        }, 260);
+    }
+    if(!flowerRafId) animateVoidScene();
+}
+
+function stopVoidScene(){
+    if(flowerRafId){ cancelAnimationFrame(flowerRafId); flowerRafId = null; }
+    if(voidFallingInterval){ clearInterval(voidFallingInterval); voidFallingInterval = null; }
+}
+
+window.addEventListener('resize', () => {
+    if(voidOverlay.classList.contains('show')) resizeFlowerCanvas();
+});
+
+flowerCanvas.addEventListener('mousedown', e => { voidPointerDown = true; voidCreateFlower(e.clientX, e.clientY); });
+flowerCanvas.addEventListener('mouseup', () => voidPointerDown = false);
+flowerCanvas.addEventListener('mousemove', e => { if(voidPointerDown) voidCreateFlower(e.clientX, e.clientY); });
+flowerCanvas.addEventListener('touchstart', e => {
+    voidPointerDown = true;
+    const t = e.touches[0];
+    voidCreateFlower(t.clientX, t.clientY);
+    e.preventDefault();
+}, { passive:false });
+flowerCanvas.addEventListener('touchend', () => voidPointerDown = false);
+flowerCanvas.addEventListener('touchmove', e => {
+    if(voidPointerDown){ const t = e.touches[0]; voidCreateFlower(t.clientX, t.clientY); }
+    e.preventDefault();
+}, { passive:false });
+
+/* ================= LAYAR KEHAMPAAN + BUNGA EDELWEISS ================= */
+const voidOverlay = document.getElementById('voidOverlay');
+const voidText = document.getElementById('voidText');
+
+function mulaiKejutan(){
+    voidOverlay.classList.add('show');
+    voidText.style.opacity = '1';
+    voidText.textContent = 'ketuk layar untuk menumbuhkan';
+    starSpeed = 4.5;
+    startVoidScene();
+
+    setTimeout(() => {
+        voidText.style.opacity = '0';
+        starSpeed = 0.6;
+    }, 1600);
+}
+
+function tutupKejutan(){
+    voidOverlay.classList.remove('show');
+    starSpeed = 0.6;
+    stopVoidScene();
+}
+
+/* ================= KONTROL MUSIK ================= */
+const bgMusic = document.getElementById('bgMusic');
+const musicToggle = document.getElementById('musicToggle');
+let musicPlaying = false;
+let musicStarted = false;
+
+function toggleMusic(){
+    if(musicPlaying){
+        bgMusic.pause();
+        musicToggle.classList.remove('playing');
+        musicToggle.textContent = '🎵';
+    } else {
+        bgMusic.play().catch(() => {});
+        musicToggle.classList.add('playing');
+        musicToggle.textContent = '🎶';
+    }
+    musicPlaying = !musicPlaying;
+    musicStarted = true;
+}
+
+function autoStartMusic(){
+    if(musicStarted) return;
+    bgMusic.play().then(() => {
+        musicPlaying = true;
+        musicStarted = true;
+        musicToggle.classList.add('playing');
+        musicToggle.textContent = '🎶';
+    }).catch(() => {});
+}
+
+window.addEventListener('load', autoStartMusic, { once:true });
+cardEl.addEventListener('click', autoStartMusic, { capture:true });
+
+tampilkanHalaman(halamanSekarang);
+</script>
+
+</body>
+</html>
